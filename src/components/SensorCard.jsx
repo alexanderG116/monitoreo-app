@@ -1,3 +1,5 @@
+import React from 'react';
+
 export default function SensorCard({ titulo, valor, unidad, icono }) {
   return (
     <article className="sensor-card">

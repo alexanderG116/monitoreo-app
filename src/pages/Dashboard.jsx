@@ -1,62 +1,103 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
+import SensorCard from '../components/SensorCard';
 import { useSensorData } from '../hooks/useSensorData';
 
-export const Dashboard = () => {
-  const { sensorId } = useParams();
-  const { actual, historicos, loading } = useSensorData(sensorId);
+const formatearFecha = (timestamp) => {
+  if (!timestamp) return "Sin información";
+  return new Intl.DateTimeFormat("es-EC", {
+    dateStyle: "medium",
+    timeStyle: "medium",
+    timeZone: "America/Guayaquil"
+  }).format(new Date(timestamp));
+};
 
-  if (loading) return <p>Cargando datos del sensor...</p>;
+export default function Dashboard() {
+  const { sensorId } = useParams();
+  const { actual, historicos, ubicacion, cargando, error } = useSensorData(sensorId);
+
+  if (cargando) return <main className="container centered"><p>Cargando sensor…</p></main>;
+  if (error) return <main className="container"><p className="error">Error: {error}</p></main>;
+
+  if (!actual || !ubicacion) {
+    return (
+      <main className="container centered">
+        <h1>Sensor no encontrado</h1>
+        <p>No existen datos para el identificador: {sensorId}</p>
+        <Link className="button-link" to="/ubicaciones">
+          Seleccionar otro sensor
+        </Link>
+      </main>
+    );
+  }
 
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <Link to="/ubicaciones">← Volver a Ubicaciones</Link>
-      <h2>Dashboard - Sensor: {sensorId}</h2>
-
-      {actual ? (
-        <div style={{ display: 'flex', gap: '20px', marginBottom: '20px', flexWrap: 'wrap' }}>
-          <div style={{ border: '1px solid #007bff', padding: '15px', borderRadius: '5px' }}>
-            <h4>Temperatura Actual</h4>
-            <p style={{ fontSize: '20px', fontWeight: 'bold' }}>{actual.temperatura} °C</p>
-          </div>
-          <div style={{ border: '1px solid #28a745', padding: '15px', borderRadius: '5px' }}>
-            <h4>Humedad Actual</h4>
-            <p style={{ fontSize: '20px', fontWeight: 'bold' }}>{actual.humedad} %</p>
-          </div>
-          <div style={{ border: '1px solid #ffc107', padding: '15px', borderRadius: '5px' }}>
-            <h4>Presión Atmosférica</h4>
-            <p style={{ fontSize: '20px', fontWeight: 'bold' }}>{actual.presionAtmosferica} hPa</p>
-          </div>
-          <div style={{ border: '1px solid #6c757d', padding: '15px', borderRadius: '5px' }}>
-            <h4>Última Actualización</h4>
-            <p>{new Date(actual.timestamp).toLocaleString()}</p>
-          </div>
+    <main className="container dashboard">
+      <header className="page-header dashboard-header">
+        <div>
+          <p className="eyebrow">Campus La María · UTEQ</p>
+          <h1>{ubicacion.nombre}</h1>
+          <p>{ubicacion.zona}</p>
         </div>
-      ) : (
-        <p>No hay datos actuales para este sensor.</p>
-      )}
+        <span className="status">● En línea</span>
+      </header>
 
-      <h3>Histórico de Valores</h3>
-      <table border="1" cellPadding="8" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#f2f2f2' }}>
-            <th>Fecha y Hora</th>
-            <th>Temperatura (°C)</th>
-            <th>Humedad (%)</th>
-            <th>Presión (hPa)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {historicos.map((item, index) => (
-            <tr key={index}>
-              <td>{new Date(item.timestamp).toLocaleString()}</td>
-              <td>{item.temperatura}</td>
-              <td>{item.humedad}</td>
-              <td>{item.presionAtmosferica}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+      <section className="cards" aria-label="Valores actuales">
+        <SensorCard
+          titulo="Temperatura"
+          valor={actual?.temperatura}
+          unidad="°C"
+          icono="🌡️"
+        />
+        <SensorCard
+          titulo="Humedad"
+          valor={actual?.humedad}
+          unidad="%"
+          icono="💧"
+        />
+        <SensorCard
+          titulo="Presión atmosférica"
+          valor={actual?.presionAtmosferica}
+          unidad="hPa"
+          icono="🧭"
+        />
+      </section>
+
+      <p className="updated">
+        Última actualización: {formatearFecha(actual?.timestamp)}
+      </p>
+
+      <p className="sensor-id">Identificador: {sensorId}</p>
+
+      <section className="table-panel">
+        <h2>Historial de mediciones</h2>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Temperatura</th>
+                <th>Humedad</th>
+                <th>Presión</th>
+              </tr>
+            </thead>
+            <tbody>
+              {historicos.map((registro) => (
+                <tr key={registro.id || registro.timestamp}>
+                  <td>{formatearFecha(registro.timestamp)}</td>
+                  <td>{registro.temperatura} °C</td>
+                  <td>{registro.humedad} %</td>
+                  <td>{registro.presionAtmosferica} hPa</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <Link className="button-link" to="/ubicaciones">
+        ← Ver todos los sensores
+      </Link>
+    </main>
   );
-};
+}

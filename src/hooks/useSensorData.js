@@ -1,38 +1,90 @@
-import { useState, useEffect } from 'react';
-import { ref, onValue } from 'firebase/database';
-import { database } from '../firebase';
+import { useEffect, useState } from "react";
+import {
+  limitToLast,
+  onValue,
+  orderByChild,
+  query,
+  ref
+} from "firebase/database";
+import { db } from "../services/firebase";
 
-export const useSensorData = (sensorId) => {
+export function useSensorData(sensorId) {
   const [actual, setActual] = useState(null);
   const [historicos, setHistoricos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [ubicacion, setUbicacion] = useState(null);
+  const [error, setError] = useState("");
+  const [cargados, setCargados] = useState({
+    actual: false,
+    historicos: false,
+    ubicacion: false
+  });
 
   useEffect(() => {
     if (!sensorId) return;
 
-    const actualRef = ref(database, `valorActual/${sensorId}`);
-    const historicoRef = ref(database, `valoresHistoricos/${sensorId}`);
+    setActual(null);
+    setHistoricos([]);
+    setUbicacion(null);
+    setError("");
+    setCargados({ actual: false, historicos: false, ubicacion: false });
 
-    const unsubscribeActual = onValue(actualRef, (snapshot) => {
-      setActual(snapshot.val());
-    });
+    const actualRef = ref(db, `valorActual/${sensorId}`);
+    const ubicacionRef = ref(db, `ubicacionesSensores/${sensorId}`);
+    const historicosQuery = query(
+      ref(db, `valoresHistoricos/${sensorId}`),
+      orderByChild("timestamp"),
+      limitToLast(20)
+    );
 
-    const unsubscribeHistoricos = onValue(historicoRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        const listaHistorica = Object.values(data).sort((a, b) => b.timestamp - a.timestamp);
-        setHistoricos(listaHistorica);
-      } else {
-        setHistoricos([]);
+    const cancelarActual = onValue(
+      actualRef,
+      (snapshot) => {
+        setActual(snapshot.exists() ? snapshot.val() : null);
+        setCargados((estado) => ({ ...estado, actual: true }));
+      },
+      (firebaseError) => {
+        setError(firebaseError.message);
+        setCargados((estado) => ({ ...estado, actual: true }));
       }
-      setLoading(false);
-    });
+    );
+
+    const cancelarHistoricos = onValue(
+      historicosQuery,
+      (snapshot) => {
+        const datos = snapshot.val() ?? {};
+        const lista = Object.entries(datos)
+          .map(([id, valor]) => ({ id, ...valor }))
+          .sort((a, b) => b.timestamp - a.timestamp);
+        setHistoricos(lista);
+        setCargados((estado) => ({ ...estado, historicos: true }));
+      },
+      (firebaseError) => {
+        setError(firebaseError.message);
+        setCargados((estado) => ({ ...estado, historicos: true }));
+      }
+    );
+
+    const cancelarUbicacion = onValue(
+      ubicacionRef,
+      (snapshot) => {
+        setUbicacion(snapshot.exists() ? snapshot.val() : null);
+        setCargados((estado) => ({ ...estado, ubicacion: true }));
+      },
+      (firebaseError) => {
+        setError(firebaseError.message);
+        setCargados((estado) => ({ ...estado, ubicacion: true }));
+      }
+    );
 
     return () => {
-      unsubscribeActual();
-      unsubscribeHistoricos();
+      cancelarActual();
+      cancelarHistoricos();
+      cancelarUbicacion();
     };
   }, [sensorId]);
 
-  return { actual, historicos, loading };
-};
+  const cargando =
+    !cargados.actual || !cargados.historicos || !cargados.ubicacion;
+
+  return { actual, historicos, ubicacion, cargando, error };
+}
