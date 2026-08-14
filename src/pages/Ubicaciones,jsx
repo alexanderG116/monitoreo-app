@@ -1,49 +1,41 @@
-import { useEffect, useState } from "react";
-import { onValue, ref } from "firebase/database";
-import { Link } from "react-router-dom";
-import { db } from "../services/firebase";
+import React, { useState, useEffect } from 'react';
+import { ref, onValue } from 'firebase/database';
+import { database } from '../firebase';
+import { useNavigate } from 'react-router-dom';
 
-export default function Ubicaciones() {
-  const [sensores, setSensores] = useState([]);
+export const Ubicaciones = () => {
+  const [sensores, setSensores] = useState({});
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const ubicacionesRef = ref(db, "ubicacionesSensores");
-    return onValue(ubicacionesRef, (snapshot) => {
-      const datos = snapshot.val() ?? {};
-      setSensores(
-        Object.entries(datos).map(([id, sensor]) => ({ id, ...sensor }))
-      );
+    const ubicacionesRef = ref(database, 'ubicacionesSensores');
+    const unsubscribe = onValue(ubicacionesRef, (snapshot) => {
+      setSensores(snapshot.val() || {});
     });
+
+    return () => unsubscribe();
   }, []);
 
   return (
-    <main className="container">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">Red de sensores</p>
-          <h1>Ubicaciones</h1>
-          <p>Seleccione un sensor para consultar su Dashboard en tiempo real.</p>
-        </div>
-      </header>
-
-      <section className="locations">
-        {sensores.map((sensor) => (
-          <Link
-            className="location-card"
-            key={sensor.id}
-            to={`/sensor/${sensor.id}`}
-            aria-label={`Abrir Dashboard de ${sensor.nombre}`}
-          >
-            <span className="status">● {sensor.estado}</span>
-            <h2>{sensor.nombre}</h2>
-            <p><strong>Campus:</strong> {sensor.campus}</p>
-            <p><strong>Zona:</strong> {sensor.zona}</p>
-            <p><strong>Ciudad:</strong> {sensor.ciudad}, {sensor.provincia}</p>
-            <p><strong>Coordenadas:</strong> {sensor.latitud}, {sensor.longitud}</p>
-            <span className="location-card__action">Ver Dashboard →</span>
-          </Link>
-        ))}
-      </section>
-    </main>
+    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+      <h1>Ubicaciones de Sensores</h1>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '15px' }}>
+        {Object.entries(sensores).map(([key, sensor]) => {
+          return (
+            <div 
+              key={key} 
+              onClick={() => navigate(`/sensor/${key}`)}
+              style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '15px', cursor: 'pointer' }}
+            >
+              <h3>{sensor.nombre || key}</h3>
+              <p><strong>Cédula:</strong> {sensor.cedula}</p>
+              <p><strong>Zona:</strong> {sensor.zona}</p>
+              <p><strong>Estado:</strong> {sensor.estado}</p>
+              <p><strong>Coordenadas:</strong> {sensor.latitud}, {sensor.longitud}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
-}
+};

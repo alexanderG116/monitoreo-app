@@ -1,19 +1,18 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import Dashboard from "./pages/Dashboard";
-import Ubicaciones from "./pages/Ubicaciones";
-import "./styles.css";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Ubicaciones } from './pages/Ubicaciones';
+import { Dashboard } from './pages/Dashboard';
 
-export default function App() {
+function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
+    <Router>
       <Routes>
-        <Route path="/" element={<Navigate to="/sensor/sensor_001" replace />} />
-        <Route path="/sensor/:sensorId" element={<Dashboard />} />
+        <Route path="/" element={<Navigate to="/sensor/sensor_1207700558" replace />} />
         <Route path="/ubicaciones" element={<Ubicaciones />} />
-        <Route path="*" element={<Navigate to="/ubicaciones" replace />} />
+        <Route path="/sensor/:sensorId" element={<Dashboard />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }
+
+export default App;
