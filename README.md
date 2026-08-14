@@ -1,16 +1,26 @@
-# React + Vite
+# 🌿 UTEQ Sensor Monitor App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Plataforma web desarrollada en **React + Vite** para la monitorización en tiempo real de una red de sensores ambientales ubicados en el **Campus La María - UTEQ**.
 
-Currently, two official plugins are available:
+## 🚀 Características Principales
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+* **Ubicaciones Globales:** Vista principal con tarjetas interactivas de todos los sensores registrados en la red, mostrando su estado (En línea/Desconectado) y datos de ubicación.
+* **Dashboard en Tiempo Real:** Panel de control detallado para cada sensor que muestra las mediciones actuales (Temperatura, Humedad, Presión atmosférica).
+* **Historial de Mediciones:** Tabla dinámica que registra y muestra las últimas lecturas obtenidas del sensor para análisis histórico.
+* **Conexión en Vivo:** Sincronización instantánea de datos mediante **Firebase Realtime Database**.
+* **Diseño Institucional:** Interfaz limpia, responsiva y adaptada a los colores institucionales de la UTEQ.
 
-## React Compiler
+## 🛠️ Tecnologías Utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* **Frontend:** React, Vite, CSS puro (diseño responsivo).
+* **Enrutamiento:** React Router Dom (`BrowserRouter`, `Routes`, `Route`).
+* **Backend / Base de Datos:** Firebase (Realtime Database).
+* **Despliegue / Control de Versiones:** Git, GitHub.
 
-## Expanding the Oxlint configuration
+## ⚙️ Instalación y Configuración Local
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Si deseas correr este proyecto en tu máquina local, sigue estos pasos:
+
+1. **Clona este repositorio:**
+   ```bash
+   git clone [https://github.com/alexanderG116/monitoreo-app.git](https://github.com/alexanderG116/monitoreo-app.git)
